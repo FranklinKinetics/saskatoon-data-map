@@ -168,6 +168,7 @@ def main():
         "lots_this_year": f"{sum(1 for l in sold if l['d'][:4] == this_year):,}", "this_year": this_year,
         "lots_available": f"{len(avail):,}",
         "afford_projects": str(len(afford)), "afford_units": f"{sum(a['units'] or 0 for a in afford):,}", "afford_affordable": f"{sum(a['aff'] or 0 for a in afford):,}",
+        "afford_hidden": str(sum(1 for a in afford if a.get("hidden"))),
         "afford_building_n": str(sum(1 for a in afford if (a["st"] or "").lower().startswith("under"))),
         "fourplex_parcels": f"{infill['four_unit_parcels']['total']:,}", "multi_parcels": f"{infill['multi_unit_parcels']['total']:,}",
         "fourplex_top_hood": fx_top[0], "fourplex_top_hood_n": f"{fx_top[1]:,}",

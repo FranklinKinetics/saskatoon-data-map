@@ -59,7 +59,7 @@
       "show": { "shade": "none", "layers": ["affordable"] },
       "caption": {
         "title": "{afford_projects} projects with {afford_affordable} affordable homes",
-        "body": "{afford_units} homes in all, {afford_building_n} projects under construction. Bigger circles are bigger projects. Click one for its funding program and expected finish."
+        "body": "{afford_units} homes in all, {afford_building_n} projects under construction. Bigger circles are bigger projects. Click one for its funding program and expected finish. {afford_hidden} projects serving people fleeing domestic violence have no pin, for their safety."
       }
     },
     {

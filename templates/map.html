@@ -225,7 +225,8 @@ details.more-info ul { padding-left: 18px; margin: 4px 0 0; }
           <details class="more-info"><summary>How private is it?</summary><ul>
             <li>Assessments and sale prices are only shown as neighbourhood medians. No single property's value or sale price is on this map.</li>
             <li>A median needs at least <span class="mingrp"></span> homes or sales behind it.</li>
-            <li>Land the City took for unpaid tax is counted, never shown by address. No owner, buyer or company names are shown.</li></ul></details>
+            <li>Land the City took for unpaid tax is counted, never shown by address. No owner, buyer or company names are shown.</li>
+            <li>Affordable housing projects that serve women and children fleeing domestic violence have no pin. They count only in their neighbourhood totals.</li></ul></details>
           <details class="more-info"><summary>Known gaps</summary><ul>
             <li>Saskatoon publishes its building permits as monthly totals, not one row per permit, so permits are charted, not mapped.</li>
             <li>"Assessed vs sold" uses the sales the City itself lists for its assessment model, adjusted to a common date by the City. It is not a market forecast.</li>
@@ -345,7 +346,7 @@ details.more-info ul { padding-left: 18px; margin: 4px 0 0; }
     '<div class="pp-v">' + num(a.aff || 0) + " affordable of " + num(a.units || 0) + " homes</div>" +
     "<div>Status: <b>" + esc(a.st) + "</b>" + (a.done ? " &middot; " + esc(a.done) : "") + "</div>" + (a.fund ? '<div class="pp-m">Funding: ' + esc(a.fund) + "</div>" : "") +
     (a.hood ? '<div class="pp-m">' + esc(a.hood) + "</div>" : "");
-  const affLayer = L.layerGroup(D.affordable.map((a) => L.circleMarker([a.lat, a.lon], { pane: "dots", radius: Math.max(5, Math.min(18, 3 + Math.sqrt(a.units || 1) * 1.1)), color: "#fff", weight: 1.5, fillColor: "#2FCB9A", fillOpacity: 0.85 }).bindPopup(() => affPopup(a))));
+  const affLayer = L.layerGroup(D.affordable.filter((a) => a.lat != null).map((a) => L.circleMarker([a.lat, a.lon], { pane: "dots", radius: Math.max(5, Math.min(18, 3 + Math.sqrt(a.units || 1) * 1.1)), color: "#fff", weight: 1.5, fillColor: "#2FCB9A", fillOpacity: 0.85 }).bindPopup(() => affPopup(a))));
   const LAYERS = { "lots-available": [availLayer, "t-avail"], "lots-sold": [soldLayer, "t-sold"], affordable: [affLayer, "t-afford"], corridor: [corridorLayer, "t-corridor"] };
   function setLayers(list) {
     state.layers = new Set(list);

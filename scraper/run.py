@@ -13,7 +13,9 @@ Privacy, on purpose (guardrail 11):
 - City land lots in the "Tax Title" class (land the City took for unpaid tax) are
   never shown by address; they are counted only.
 - Affordable housing projects are shown without the organisation's name, matching
-  the Regina map's "no company names" rule.
+  the Regina map's "no company names" rule. Projects that list women and children
+  fleeing domestic violence among the people they serve get no pin and no address:
+  they are counted in their neighbourhood's totals only (Vera, 2026-12-06).
 """
 import json
 import statistics
@@ -167,20 +169,23 @@ def run_city_lots(stats: dict) -> None:
 
 
 def run_affordable(stats: dict) -> None:
-    feats = arcgis.fetch(AFFORD, fields="ProjectNam,Address,Status,TotalUnits,Affordable,FundingPro,Nhood,Ward,Completion,Bach,Bed1,Bed2,Bed3,Plus4Bed,Accessible")
-    out = []
+    feats = arcgis.fetch(AFFORD, fields="ProjectNam,Address,Status,TotalUnits,Affordable,FundingPro,Nhood,Completion,PriorityPo")
+    out, hidden = [], 0
     for f in feats:
         p, g = f["properties"], f["geometry"]
-        if not g:
+        safety = "violence" in (p.get("PriorityPo") or "").lower()
+        if not g and not safety:
             continue
+        hidden += safety
         name = p.get("ProjectNam")
-        out.append({"lon": round(g["coordinates"][0], 5), "lat": round(g["coordinates"][1], 5),
-                    "name": None if not name or name.startswith("(no project") else name, "a": p.get("Address"),
+        out.append({"lon": None if safety else round(g["coordinates"][0], 5), "lat": None if safety else round(g["coordinates"][1], 5),
+                    "hidden": safety,
+                    "name": None if safety or not name or name.startswith("(no project") else name, "a": None if safety else p.get("Address"),
                     "st": p.get("Status"), "units": p.get("TotalUnits"), "aff": p.get("Affordable"),
                     "fund": p.get("FundingPro"), "hood": p.get("Nhood"), "done": p.get("Completion")})
     check(len(out) >= 50, f"only {len(out)} affordable housing projects")
     save("affordable_housing.json", out)
-    stats["affordable_housing"] = len(out)
+    stats["affordable_housing"] = {"projects": len(out), "no_pin_for_safety": hidden}
 
 
 def run_infill(stats: dict, hood_by_id: dict) -> None:

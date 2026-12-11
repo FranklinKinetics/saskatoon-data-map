@@ -2,7 +2,7 @@ name: Refresh Saskatoon Data Map
 
 # Every Friday morning, on demand, and whenever the words or the map's code change.
 # 13:45 UTC is 7:45 am in Saskatoon (no daylight saving).
-# This file only runs once the build has its own GitHub repository (see README).
+# Publishing to GitHub Pages waits for the repository variable PUBLISH_PAGES=true (see README).
 on:
   schedule:
     - cron: "45 13 * * 5"
@@ -45,11 +45,21 @@ jobs:
           mkdir site
           cp out/saskatoon-data-map.html site/index.html
           cp out/latest-v1.json site/latest-v1.json
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      # Publishing needs GitHub Pages turned on (public repository, Pages source set to
+      # GitHub Actions). Until then, set no PUBLISH_PAGES variable: the run stays green and
+      # the built map is attached to the run as a download instead.
+      - name: Attach the map to this run (while not published)
+        if: vars.PUBLISH_PAGES != 'true'
+        uses: actions/upload-artifact@v4
+        with: { name: saskatoon-data-map, path: site }
+      - if: vars.PUBLISH_PAGES == 'true'
+        uses: actions/configure-pages@v5
+      - if: vars.PUBLISH_PAGES == 'true'
+        uses: actions/upload-pages-artifact@v3
         with: { path: site }
   deploy:
     needs: refresh
+    if: vars.PUBLISH_PAGES == 'true'
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: "${{ steps.deployment.outputs.page_url }}" }
     steps:

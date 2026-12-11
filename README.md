@@ -2,7 +2,7 @@
 
 A free interactive map of Saskatoon: what homes are assessed at, how that compares with what they sold for, what is being built, the land the City sells, affordable housing projects and where zoning already allows four homes on a lot. Made by Franklin Kinetics. Sister to the Regina Data Map (`franklinkinetics/regina-data-map`).
 
-**Status:** working build, not public yet. Every Friday `.github/workflows/refresh.yml` downloads the data, checks it, rebuilds the map and publishes it on GitHub Pages (once the repository is public and Pages is set to GitHub Actions).
+**Status:** working build, not public yet. Every Friday `.github/workflows/refresh.yml` downloads the data, checks it, rebuilds the map and publishes it on GitHub Pages. Publishing is off until the repository is public, Pages is set to GitHub Actions and the repository variable `PUBLISH_PAGES` is `true`; until then each run attaches the built map to the run as a download.
 
 ## Run it
 
